@@ -15,19 +15,22 @@ struct REHeaderTextField: View {
         
         HStack(alignment:.top, spacing: 18) {
             Text(title)
+                .foregroundColor(.gray)
             
             VStack(spacing: 8) {
                 TextField("", text: $text)
                     .autocorrectionDisabled(true)
                     .textInputAutocapitalization(.characters)
+                
                 Rectangle()
                     .frame(height: 1)
                     .foregroundColor(.gray.opacity(0.3))
             }
         }
+        .listRowSeparator(.hidden)
     }
 }
 
 #Preview {
-    RETextField(title: "Name", text: .constant(""))
+    REHeaderTextField(title: "Name", text: .constant(""))
 }

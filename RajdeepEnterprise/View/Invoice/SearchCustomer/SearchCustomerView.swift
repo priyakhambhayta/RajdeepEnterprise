@@ -8,62 +8,82 @@
 import SwiftUI
 
 struct SearchCustomerView: View {
-    @ObservedObject var viewModel: AddCustomerViewModel
+    @ObservedObject var viewModel: SearchCustomerViewModel
     @FocusState private var nameFieldFocused: Bool
-    @State private var isSaving = false
-    @State private var errorMessage: String?
-    
     
     var body: some View {
         Form {
             Section("Customer name") {
                 nameSearchField
-                
-                if !viewModel.searchResults.isEmpty {
-                    ForEach(viewModel.searchResults) { customer in
-                        Button {
-                            nameFieldFocused = false
-                            viewModel.select(customer)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(customer.name)
-                                    .foregroundStyle(.primary)
-                                Text(customer.address)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                }
-                
-                if !viewModel.searchNameString.isEmpty,
-                   viewModel.searchResults.isEmpty {
-                    Button("Add new customer") {
-                        viewModel.addNewCustomer()
-                    }
-                }
+                resultsContent
             }
         }
+        .navigationTitle("Search Customer")
     }
 }
 
-extension SearchCustomerView {
-    private var nameSearchField: some View {
+private extension SearchCustomerView {
+    var nameSearchField: some View {
         HStack {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
             TextField("Start typing to search", text: $viewModel.searchNameString)
                 .focused($nameFieldFocused)
-                .onChange(of: viewModel.searchNameString) {
+                .onChange(of: viewModel.searchNameString) { _, _ in
                     viewModel.searchName()
                 }
         }
     }
 }
 
+extension SearchCustomerView {
+    @ViewBuilder
+    private var resultsContent: some View {
+        if viewModel.isSearching {
+            ProgressView()
+        } else if !viewModel.searchResults.isEmpty {
+            ForEach(viewModel.searchResults) { customer in
+                CustomerResultRow(customer: customer) {
+                    nameFieldFocused = false
+                    viewModel.select(customer)
+                }
+            }
+        } else if !viewModel.searchNameString.isEmpty {
+            noResultsFound
+        }
+    }
+    
+    private var noResultsFound: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("No matches found")
+                    .foregroundStyle(.secondary)
+                Button("Add \"\(viewModel.searchNameString)\" as new customer") {
+                    viewModel.addNewCustomer()
+                }
+            }
+        }
+    
+}
 
+// MARK: - Extracted row (reusable, previewable in isolation)
+private struct CustomerResultRow: View {
+    let customer: Customer
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(customer.name)
+                    .foregroundStyle(.primary)
+                Text(customer.address)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
 
 #Preview {
-    @Previewable @State var viewModel = AddCustomerViewModel(selectedCustomer: nil) { _ in }
+    @Previewable @State var viewModel = SearchCustomerViewModel(coordinator: nil, selectedCustomer: nil) { _ in }
     SearchCustomerView(viewModel: viewModel)
 }

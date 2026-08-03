@@ -8,11 +8,23 @@
 import SwiftUI
 
 struct RETextField: View {
+    let title: String
+    @Binding var text: String
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        VStack(alignment:.leading, spacing: 8) {
+            Text(title)
+                .foregroundColor(.gray)
+            TextField("", text: $text)
+                .autocorrectionDisabled(true)
+                .textInputAutocapitalization(.characters)
+            Rectangle()
+                .frame(height: 1)
+                .foregroundColor(.gray.opacity(0.3))
+        }
+        .listRowSeparator(.hidden)
     }
 }
 
 #Preview {
-    RETextField()
+    RETextField(title: "Name", text: .constant(""))
 }

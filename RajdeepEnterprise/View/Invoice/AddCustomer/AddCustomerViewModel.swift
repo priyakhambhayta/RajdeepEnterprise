@@ -9,69 +9,64 @@ import Foundation
 import Combine
 
 class AddCustomerViewModel: ObservableObject {
-    @Published var searchResults: [Customer] = []
+    
     @Published var selectedCustomer: Customer? = nil
     @Published var isAddCustomerEditable = false
     @Published var searchNameString: String = ""
     @Published var address: String = ""
     @Published var gstNumber: String = ""
-    let maxLines: Int = 4
-    let maxCSTCharacters: Int = 20
-    let onSave: (Customer?) -> Void
+    private let maxLines: Int = 4
+    private let maxGSTCharacters: Int = 20
     private let service = CustomerService()
-    private var searchTask: Task<Void, Never>?
     private weak var coordinator: InvoiceCoordinator?
     
-    init(coordinator: InvoiceCoordinator, selectedCustomer: Customer?, onSave: @escaping (Customer?) -> Void) {
+    let onSave: (Customer?) -> Void
+    var toolBarButtonText: String {
+        guard let customer = selectedCustomer else { return "Save" }
+        let hasChanges = address != customer.address || gstNumber != customer.gstNumber
+        return hasChanges ? "Save" : "Select"
+    }
+    
+    init(coordinator: InvoiceCoordinator?, selectedCustomer: Customer?, onSave: @escaping (Customer?) -> Void) {
         self.coordinator = coordinator
         self.selectedCustomer = selectedCustomer
+        self.isAddCustomerEditable = selectedCustomer == nil ? true : false
+        self.searchNameString = selectedCustomer?.name ?? ""
+        self.address = selectedCustomer?.address ?? ""
+        self.gstNumber = selectedCustomer?.gstNumber ?? ""
         self.onSave = onSave
     }
     
-    func nameFieldTapped() {
-        coordinator?.push(.searchCustomer)
-    }
-
-    
-    func searchName() {
-        searchTask?.cancel()
-        searchTask = Task {
-            try? await Task.sleep(nanoseconds: 300_000_000) // debounce 300ms
-            guard !Task.isCancelled else { return }
-            searchResults = (try? await service.searchCustomers(prefix: searchNameString)) ?? []
+    func addressChanged(_ newValue: String) {
+        let lines = newValue.components(separatedBy: "\n")
+        if lines.count > maxLines {
+            address = lines.prefix(maxLines).joined(separator: "\n")
         }
     }
-    
-    func select(_ customer: Customer) {
-        selectedCustomer = customer
-        searchNameString = customer.name
-        address = customer.address
-        gstNumber = customer.gstNumber
-        isAddCustomerEditable = false
-        searchResults = []
-        coordinator?.pop()
+
+    func gstNumberChanged(oldValue: String, newValue: String) {
+        if newValue.count > maxGSTCharacters {
+            gstNumber = oldValue
+        }
     }
-    
-    // TODO: Combine `saveSelectedCustomer()` and `save(customerData: Customer) async throws`
-    func saveSelectedCustomer() {
-        onSave(selectedCustomer)
-    }
-    
-    func save(customerData: Customer) async throws {
-//        var customer = selectedCustomer ?? Customer(
-//            name: customerData.name,
-//            address: customerData.address,
-//            gstNumber: customerData.gstNumber
-//        )
-//        customer.address = address
-//        customer.gstNumber = gstNumber
-        try await service.saveCustomer(customerData)
-        coordinator?.pop()
-    }
-    
-    func addNewCustomer() {
-        selectedCustomer = nil
-        isAddCustomerEditable = true
-        coordinator?.pop()
+
+    func saveOrSelectCustomer() async {
+        if toolBarButtonText == "Save" {
+            // update changes to Firestore
+            let customerData = Customer(
+                name: searchNameString,
+                address: address,
+                gstNumber: gstNumber
+            )
+            do {
+                try await service.saveCustomer(customerData)
+            } catch {
+                print(error)
+            }
+            coordinator?.pop()
+        } else {
+            // treat as confirming the existing selection
+            coordinator?.popToRoot()
+        }
     }
 }

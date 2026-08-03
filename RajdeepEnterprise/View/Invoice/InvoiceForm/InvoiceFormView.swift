@@ -12,56 +12,85 @@ struct InvoiceFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                //MARK: Header
                 Section {
-//                     Customer name
-//                                        NavigationLink(destination: AddCustomerView(viewModel: AddCustomerViewModel(selectedCustomer: viewModel.selectedCustomer, onSave: { customer in
-//                                            if let selectedCustomer = customer {
-//                                                viewModel.setSelected(customer: selectedCustomer)
-//                                            }
-//                                        }))) {
-//                                            if let name =  viewModel.selectedCustomer?.name {
-//                                                Text(name)
-//                                            } else {
-//                                                Text("Select Customer")
-//                                            }
-//                                        }
+                    buttonAddCustomer
                     
-                    Button {
-                        viewModel.nameFieldTapped()
-                    } label: {
-                        if let name =  viewModel.selectedCustomer?.name {
-                            Text(name)
-                        } else {
-                            Text("Select Customer")
-                        }
-                    }
-
-                    REHeaderTextField(title: "No.", text: .constant(""))
-                    DatePicker(
-                        "Date",
-                        selection: $viewModel.numberDate,
-                        displayedComponents: .date
-                    )
-                    .foregroundColor(.gray)
-                    .datePickerStyle(.compact)
+                    textfieldInvoiceNumber
+                    datePickerInvoiceDate
                     
-                    REHeaderTextField(title: "D.C. No.", text: .constant("--"))
-                    OptionalDatePicker(title: "Date", date: .constant(nil))
+                    textfieldDCNumber
+                    datePickerDCNumber
                     
-                    REHeaderTextField(title: "L.R. No.", text: .constant("--"))
-                    OptionalDatePicker(title: "Date", date: .constant(nil))
                     
-                    RETextField(title: "Through", text: .constant(""))
-                    Button("Add Perticulars") {
-                        
-                    }
+                    textfieldLRNumber
+                    datePickerLRNumber
+                    
+                    textfieldThrough
+                    
+                    buttonAddPerticulars
                 }
             }
         }
     }
 }
 
+extension InvoiceFormView {
+    private var buttonAddCustomer: some View {
+        Button {
+            viewModel.nameFieldTapped()
+        } label: {
+            if let name =  viewModel.selectedCustomer?.name {
+                Text(name)
+            } else {
+                Text("Select Customer")
+            }
+        }
+    }
+    
+    private var buttonAddPerticulars: some View {
+        Button("Add Perticulars") {
+            
+        }
+    }
+}
+
+extension InvoiceFormView {
+    private var textfieldInvoiceNumber: some View {
+        REHeaderTextField(title: "No.", text: .constant(""))
+    }
+    
+    private var textfieldDCNumber: some View {
+        REHeaderTextField(title: "D.C. No.", text: .constant("--"))
+    }
+    
+    private var textfieldLRNumber: some View {
+        REHeaderTextField(title: "L.R. No.", text: .constant("--"))
+    }
+    
+    private var textfieldThrough: some View {
+        RETextField(title: "Through", text: .constant(""))
+    }
+}
+
+extension InvoiceFormView {
+    private var datePickerInvoiceDate: some View {
+        DatePicker(
+            "Date",
+            selection: $viewModel.numberDate,
+            displayedComponents: .date
+        )
+        .foregroundColor(.gray)
+        .datePickerStyle(.compact)
+    }
+    
+    private var datePickerDCNumber: some View {
+        OptionalDatePicker(title: "Date", date: .constant(nil))
+    }
+    
+    private var datePickerLRNumber: some View {
+        OptionalDatePicker(title: "Date", date: .constant(nil))
+    }
+}
 #Preview {
     InvoiceFormView(viewModel: InvoiceViewModel())
 }

@@ -23,6 +23,6 @@ class InvoiceViewModel: ObservableObject {
     }
     
     func nameFieldTapped() {
-        coordinator?.push(.addCustomer)
+        coordinator?.push(.searchCustomer(selectedCustomer: selectedCustomer))
     }
 }
