@@ -12,7 +12,7 @@ struct InvoiceTabView: View {
 
     var body: some View {
         NavigationStack(path: $coordinator.path) {
-            InvoiceFormView(viewModel: InvoiceViewModel(coordinator: coordinator, selectedCustomer: nil))
+            InvoiceFormView(viewModel: InvoiceViewModel(coordinator: coordinator))
                 .navigationDestination(for: InvoiceTab.self) { screen in
                     coordinator.view(for: screen)
                 }

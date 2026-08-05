@@ -19,9 +19,9 @@ final class CustomerService {
             let lower = prefix.lowercased()
             let end = lower + "\u{f8ff}"
             let snapshot = try await collection
-                .whereField("name", isGreaterThanOrEqualTo: prefix)
-                .whereField("name", isLessThanOrEqualTo: end)
-                .order(by: "name")
+                .whereField("nameLowercase", isGreaterThanOrEqualTo: prefix)
+                .whereField("nameLowercase", isLessThanOrEqualTo: end)
+                .order(by: "nameLowercase")
                 .limit(to: 20)
                 .getDocuments()
 

@@ -7,6 +7,6 @@
 
 enum InvoiceTab: Hashable {
     case invoiceForm
-    case searchCustomer(selectedCustomer: Customer?)
-    case addCustomer(selectedCustomer: Customer?)
+    case searchCustomer
+    case addCustomer(searchNameString: String?)
 }

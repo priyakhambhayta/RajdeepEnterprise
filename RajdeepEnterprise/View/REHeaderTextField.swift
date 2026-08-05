@@ -32,5 +32,5 @@ struct REHeaderTextField: View {
 }
 
 #Preview {
-    REHeaderTextField(title: "Name", text: .constant(""))
+    REHeaderTextField(title: "Name", text: .constant("test"))
 }

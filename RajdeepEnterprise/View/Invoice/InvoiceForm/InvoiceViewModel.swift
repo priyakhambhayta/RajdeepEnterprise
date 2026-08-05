@@ -9,20 +9,17 @@ import Foundation
 import Combine
 
 class InvoiceViewModel: ObservableObject {
-    @Published var selectedCustomer: Customer?
     @Published var numberDate: Date = Date()
+    var selectedCustomerName: String? {
+        coordinator?.selectedCustomer?.name
+    }
     private weak var coordinator: InvoiceCoordinator?
     
-    init(coordinator: InvoiceCoordinator? = nil, selectedCustomer: Customer? = nil) {
-        self.selectedCustomer = selectedCustomer
+    init(coordinator: InvoiceCoordinator?) {
         self.coordinator = coordinator
     }
     
-    func setSelected(customer: Customer) {
-        selectedCustomer = customer
-    }
-    
     func nameFieldTapped() {
-        coordinator?.push(.searchCustomer(selectedCustomer: selectedCustomer))
+        coordinator?.push(.searchCustomer)
     }
 }

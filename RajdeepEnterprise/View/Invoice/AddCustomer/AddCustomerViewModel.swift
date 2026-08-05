@@ -10,7 +10,6 @@ import Combine
 
 class AddCustomerViewModel: ObservableObject {
     
-    @Published var selectedCustomer: Customer? = nil
     @Published var isAddCustomerEditable = false
     @Published var searchNameString: String = ""
     @Published var address: String = ""
@@ -22,18 +21,17 @@ class AddCustomerViewModel: ObservableObject {
     
     let onSave: (Customer?) -> Void
     var toolBarButtonText: String {
-        guard let customer = selectedCustomer else { return "Save" }
+        guard let customer = coordinator?.selectedCustomer else { return "Save" }
         let hasChanges = address != customer.address || gstNumber != customer.gstNumber
         return hasChanges ? "Save" : "Select"
     }
     
-    init(coordinator: InvoiceCoordinator?, selectedCustomer: Customer?, onSave: @escaping (Customer?) -> Void) {
+    init(coordinator: InvoiceCoordinator?, customerName: String?, onSave: @escaping (Customer?) -> Void) {
         self.coordinator = coordinator
-        self.selectedCustomer = selectedCustomer
-        self.isAddCustomerEditable = selectedCustomer == nil ? true : false
-        self.searchNameString = selectedCustomer?.name ?? ""
-        self.address = selectedCustomer?.address ?? ""
-        self.gstNumber = selectedCustomer?.gstNumber ?? ""
+        self.isAddCustomerEditable = coordinator?.selectedCustomer == nil ? true : false
+        self.searchNameString = coordinator?.selectedCustomer?.name ?? customerName ?? ""
+        self.address = coordinator?.selectedCustomer?.address ?? ""
+        self.gstNumber = coordinator?.selectedCustomer?.gstNumber ?? ""
         self.onSave = onSave
     }
     
@@ -63,9 +61,8 @@ class AddCustomerViewModel: ObservableObject {
             } catch {
                 print(error)
             }
-            coordinator?.pop()
+            coordinator?.popToRoot()
         } else {
-            // treat as confirming the existing selection
             coordinator?.popToRoot()
         }
     }

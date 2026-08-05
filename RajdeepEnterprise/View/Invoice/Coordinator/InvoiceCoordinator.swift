@@ -21,25 +21,23 @@ final class InvoiceCoordinator: Coordinator {
         case .invoiceForm:
             InvoiceFormView(
                 viewModel: InvoiceViewModel(
-                    coordinator: self,
-                    selectedCustomer: selectedCustomer)
+                    coordinator: self)
             )
-        case .searchCustomer(let selectedCustomer):
+        case .searchCustomer:
             SearchCustomerView(
                 viewModel: SearchCustomerViewModel(
                     coordinator: self,
-                    selectedCustomer: selectedCustomer,
                     onSelect: { [weak self] customer in
                         guard let self = self else { return }
                         self.selectedCustomer = customer
                     }
                 )
             )
-        case .addCustomer(let selectedCustomer):
+        case .addCustomer(let customerName):
             AddCustomerView(
                 viewModel: AddCustomerViewModel(
                     coordinator: self,
-                    selectedCustomer: selectedCustomer,
+                    customerName: customerName,
                     onSave: { [weak self] customer in
                         guard let self = self else { return }
                         self.selectedCustomer = customer

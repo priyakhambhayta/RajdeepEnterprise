@@ -10,7 +10,6 @@ import Foundation
 
 final class SearchCustomerViewModel: ObservableObject {
     @Published var searchResults: [Customer] = []
-    @Published var selectedCustomer: Customer? = nil
     @Published var searchNameString: String = ""
     @Published var isSearching: Bool = false
     
@@ -18,10 +17,10 @@ final class SearchCustomerViewModel: ObservableObject {
     private weak var coordinator: InvoiceCoordinator?
     private let service = CustomerService()
     private let onSelect: (Customer?) -> Void
+    var toolBarButtonText: String = "Add"
     
-    init(coordinator: InvoiceCoordinator?, selectedCustomer: Customer?, onSelect: @escaping (Customer?) -> Void) {
+    init(coordinator: InvoiceCoordinator?, onSelect: @escaping (Customer?) -> Void) {
         self.coordinator = coordinator
-        self.selectedCustomer = selectedCustomer
         self.onSelect = onSelect
     }
     
@@ -47,14 +46,14 @@ final class SearchCustomerViewModel: ObservableObject {
     }
     
     func select(_ customer: Customer) {
-        selectedCustomer = customer
+        coordinator?.selectedCustomer = customer
         searchNameString = customer.name
         searchResults = []
-        coordinator?.push(.addCustomer(selectedCustomer: selectedCustomer))
+        coordinator?.push(.addCustomer(searchNameString: nil))
     }
     
     func addNewCustomer() {
-        selectedCustomer = nil
-        coordinator?.push(.addCustomer(selectedCustomer: selectedCustomer))
+        coordinator?.selectedCustomer = nil
+        coordinator?.push(.addCustomer(searchNameString: searchNameString))
     }
 }

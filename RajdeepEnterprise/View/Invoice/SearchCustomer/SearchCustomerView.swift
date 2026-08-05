@@ -19,6 +19,13 @@ struct SearchCustomerView: View {
             }
         }
         .navigationTitle("Search Customer")
+        .toolbar {
+            Button {
+                viewModel.addNewCustomer()
+            } label: {
+                Image(systemName: "person.badge.plus")
+            }
+        }
     }
 }
 
@@ -84,6 +91,6 @@ private struct CustomerResultRow: View {
 }
 
 #Preview {
-    @Previewable @State var viewModel = SearchCustomerViewModel(coordinator: nil, selectedCustomer: nil) { _ in }
+    @Previewable @State var viewModel = SearchCustomerViewModel(coordinator: nil) { _ in }
     SearchCustomerView(viewModel: viewModel)
 }

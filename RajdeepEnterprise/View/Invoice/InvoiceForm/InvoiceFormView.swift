@@ -39,7 +39,7 @@ extension InvoiceFormView {
         Button {
             viewModel.nameFieldTapped()
         } label: {
-            if let name =  viewModel.selectedCustomer?.name {
+            if let name = viewModel.selectedCustomerName {
                 Text(name)
             } else {
                 Text("Select Customer")
@@ -92,5 +92,5 @@ extension InvoiceFormView {
     }
 }
 #Preview {
-    InvoiceFormView(viewModel: InvoiceViewModel())
+    InvoiceFormView(viewModel: InvoiceViewModel(coordinator: nil))
 }
