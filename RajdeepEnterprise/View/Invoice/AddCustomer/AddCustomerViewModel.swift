@@ -7,8 +7,39 @@
 
 import Foundation
 import Combine
+import SwiftUI
 
 class AddCustomerViewModel: ObservableObject {
+    
+    enum ToolBarState {
+        case save
+        case update
+        case select
+        
+        var name: String {
+            switch self {
+            case .save: return "Save"
+            case .update: return "Update"
+            case .select: return "Select"
+            }
+        }
+        
+        var image: String {
+            switch self {
+            case .save: return "square.and.arrow.down.badge.checkmark"
+            case .update: return "long.text.page.and.pencil"
+            case .select: return "checkmark.circle"
+            }
+        }
+        
+        var imageForeground: Color {
+            switch self {
+            case .save: return Color.green
+            case .update: return Color.orange
+            case .select: return Color.blue
+            }
+        }
+    }
     
     @Published var isAddCustomerEditable = false
     @Published var searchNameString: String = ""
@@ -20,10 +51,10 @@ class AddCustomerViewModel: ObservableObject {
     private weak var coordinator: InvoiceCoordinator?
     
     let onSave: (Customer?) -> Void
-    var toolBarButtonText: String {
-        guard let customer = coordinator?.selectedCustomer else { return "Save" }
+    var toolbarState: ToolBarState {
+        guard let customer = coordinator?.selectedCustomer else { return .save }
         let hasChanges = address != customer.address || gstNumber != customer.gstNumber
-        return hasChanges ? "Save" : "Select"
+        return hasChanges ? .update : .select
     }
     
     init(coordinator: InvoiceCoordinator?, customerName: String?, onSave: @escaping (Customer?) -> Void) {
@@ -49,21 +80,38 @@ class AddCustomerViewModel: ObservableObject {
     }
 
     func saveOrSelectCustomer() async {
-        if toolBarButtonText == "Save" {
-            // update changes to Firestore
-            let customerData = Customer(
-                name: searchNameString,
-                address: address,
-                gstNumber: gstNumber
-            )
-            do {
-                try await service.saveCustomer(customerData)
-            } catch {
-                print(error)
-            }
+        switch toolbarState {
+        case .save:
+            let _ = await saveOrUpdateData()
             coordinator?.popToRoot()
-        } else {
+        case .update:
+            let updatedCustomer = await saveOrUpdateData()
+            coordinator?.selectedCustomer = updatedCustomer
+            coordinator?.popToRoot()
+        case .select:
             coordinator?.popToRoot()
         }
+    }
+    
+    private func saveOrUpdateData() async -> Customer? {
+        let customerData = Customer(
+            name: searchNameString,
+            address: address,
+            gstNumber: gstNumber
+        )
+        do {
+            try await service.saveCustomer(customerData)
+            return customerData
+        } catch {
+            print(error)
+            return nil
+        }
+    }
+    
+    func undoUpdatedChanges() {
+        guard toolbarState == .update else { return }
+        searchNameString = coordinator?.selectedCustomer?.name ?? ""
+        address = coordinator?.selectedCustomer?.address ?? ""
+        gstNumber = coordinator?.selectedCustomer?.gstNumber ?? ""
     }
 }

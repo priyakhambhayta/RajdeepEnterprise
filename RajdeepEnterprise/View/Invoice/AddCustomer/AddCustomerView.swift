@@ -16,13 +16,32 @@ struct AddCustomerView: View {
                 nameTextField
                 addressTextView
                 gstTextField
+                if viewModel.toolbarState == .update {
+                    Button {
+                        viewModel.undoUpdatedChanges()
+                    } label: {
+                        HStack {
+                            Image(systemName: "arrow.uturn.backward.circle")
+                                .foregroundStyle(Color.red)
+                            Text("Undo changes")
+                                .foregroundStyle(Color.red)
+                        }
+                    }
+
+                }
             }
         }
         .navigationTitle("Customer")
         .toolbar {
-            Button(viewModel.toolBarButtonText) {
+            Button {
                 Task {
                     await viewModel.saveOrSelectCustomer()
+                }
+            } label: {
+                HStack {
+                    Image(systemName: viewModel.toolbarState.image)
+                        .foregroundStyle(viewModel.toolbarState.imageForeground)
+                    Text(viewModel.toolbarState.name)
                 }
             }
         }
