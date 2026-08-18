@@ -30,42 +30,32 @@ enum FocusField: Hashable, CaseIterable {
     }
 }
 
-struct FocusFieldInfo {
-    let field: FocusField
-    var isValid: Bool = false
-    
-    mutating func setValidity(_ isValid: Bool) {
-        self.isValid = isValid
-    }
-}
-
 class AddCustomerViewModel: ObservableObject {
     @Published var isAddCustomerEditable = false
-    @Published var searchNameString: String = ""
-    @Published var address: String = ""
-    @Published var gstNumber: String = ""
-    @Published var focusFieldInfo: [FocusFieldInfo] = FocusField.allCases.map { FocusFieldInfo(field: $0, isValid: false) }
-    private let maxLines: Int = 4
+    @Published var selectedCustomer: Customer
+    @Published var focusFieldData: [FocusFieldData] = FocusField.allCases.map { FocusFieldData(field: $0, isValid: false) }
     private let service = CustomerService()
     private weak var coordinator: InvoiceCoordinator?
-    
-    let onSave: (Customer?) -> Void
+    private let onSave: (Customer?) -> Void
     var toolbarState: ToolBarState {
         guard let customer = coordinator?.selectedCustomer else { return .save }
-        let hasChanges = address != customer.address || gstNumber != customer.gstNumber
+        let hasChanges = selectedCustomer.address != customer.address || selectedCustomer.gstNumber != customer.gstNumber
         return hasChanges ? .update : .select
     }
     
     var isFormValid: Bool {
-        return focusFieldInfo.filter({ !$0.isValid }).isEmpty || toolbarState == .select
+        return focusFieldData.filter({ !$0.isValid }).isEmpty || toolbarState == .select
     }
     
     init(coordinator: InvoiceCoordinator?, customerName: String?, onSave: @escaping (Customer?) -> Void) {
         self.coordinator = coordinator
         self.isAddCustomerEditable = coordinator?.selectedCustomer == nil ? true : false
-        self.searchNameString = coordinator?.selectedCustomer?.name ?? customerName ?? ""
-        self.address = coordinator?.selectedCustomer?.address ?? ""
-        self.gstNumber = coordinator?.selectedCustomer?.gstNumber ?? ""
+        if let customer = coordinator?.selectedCustomer {
+            self.selectedCustomer = customer
+        } else {
+            let customer = Customer(name: customerName ?? "", address: "", gstNumber: "", nameLowercase: customerName?.lowercased() ?? "")
+            self.selectedCustomer = customer
+        }
         self.onSave = onSave
     }
     
@@ -84,13 +74,13 @@ class AddCustomerViewModel: ObservableObject {
     }
     
     private func saveOrUpdateData() async -> Customer? {
-        let customerData = Customer(
-            name: searchNameString,
-            address: address,
-            gstNumber: gstNumber,
-            nameLowercase: searchNameString.lowercased()
-        )
         do {
+            let customerData = Customer(
+                name: selectedCustomer.name,
+                address: selectedCustomer.address,
+                gstNumber: selectedCustomer.gstNumber,
+                nameLowercase: selectedCustomer.name.lowercased()
+            )
             try await service.saveCustomer(customerData)
             return customerData
         } catch {
@@ -100,14 +90,13 @@ class AddCustomerViewModel: ObservableObject {
     }
     
     func undoUpdatedChanges() {
-        guard toolbarState == .update else { return }
-        searchNameString = coordinator?.selectedCustomer?.name ?? ""
-        address = coordinator?.selectedCustomer?.address ?? ""
-        gstNumber = coordinator?.selectedCustomer?.gstNumber ?? ""
+        guard let customer = coordinator?.selectedCustomer,
+              toolbarState == .update else { return }
+        selectedCustomer = customer
     }
     
     func setValidity(for field: FocusField, isValid: Bool) {
-        focusFieldInfo = focusFieldInfo.map { focusFieldInfo in
+        focusFieldData = focusFieldData.map { focusFieldInfo in
             if focusFieldInfo.field == field {
                 var field = focusFieldInfo
                 field.isValid = isValid
@@ -147,6 +136,15 @@ extension AddCustomerViewModel {
             case .update: return Color.orange
             case .select: return Color.blue
             }
+        }
+    }
+    
+    struct FocusFieldData {
+        let field: FocusField
+        var isValid: Bool = false
+        
+        mutating func setValidity(_ isValid: Bool) {
+            self.isValid = isValid
         }
     }
 }

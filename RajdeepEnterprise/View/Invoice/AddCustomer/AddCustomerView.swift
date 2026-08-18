@@ -49,7 +49,7 @@ struct AddCustomerView: View {
 
 extension AddCustomerView {
     private var nameTextField: some View {
-        RETextField(title: "Name", validations: FocusField.name.validations, text: $viewModel.searchNameString, onValidityChange: { isValid in
+        RETextField(title: "Name", validations: FocusField.name.validations, text: $viewModel.selectedCustomer.name, onValidityChange: { isValid in
             viewModel.setValidity(for: .name, isValid: isValid)
         })
         .disabled(!viewModel.isAddCustomerEditable)
@@ -57,14 +57,14 @@ extension AddCustomerView {
     }
     
     private var addressTextView: some View {
-        RETextField(title: "Address", validations: FocusField.address.validations, text: $viewModel.address, multilineLimit: Constants.addressLineLimit,
+        RETextField(title: "Address", validations: FocusField.address.validations, text: $viewModel.selectedCustomer.address, multilineLimit: Constants.addressLineLimit,
                         onValidityChange: { isValid in
             viewModel.setValidity(for: .address, isValid: isValid)
         })
     }
     
     private var gstTextField: some View {
-        RETextField(title: "GST No", validations: FocusField.gstNumber.validations, text: $viewModel.gstNumber, onValidityChange: { isValid in
+        RETextField(title: "GST No", validations: FocusField.gstNumber.validations, text: $viewModel.selectedCustomer.gstNumber, onValidityChange: { isValid in
             viewModel.setValidity(for: .gstNumber, isValid: isValid)
         })
         .keyboardType(.numberPad)
