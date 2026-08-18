@@ -68,7 +68,7 @@ extension InvoiceFormView {
     }
     
     private var textfieldThrough: some View {
-        RETextField(title: "Through", text: .constant(""))
+        RETextField(title: "Through", validations: nil, text: .constant(""))
     }
 }
 

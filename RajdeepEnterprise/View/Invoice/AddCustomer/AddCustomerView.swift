@@ -27,7 +27,6 @@ struct AddCustomerView: View {
                                 .foregroundStyle(Color.red)
                         }
                     }
-
                 }
             }
         }
@@ -40,36 +39,35 @@ struct AddCustomerView: View {
             } label: {
                 HStack {
                     Image(systemName: viewModel.toolbarState.image)
-                        .foregroundStyle(viewModel.toolbarState.imageForeground)
+                        .foregroundStyle(viewModel.isFormValid ? viewModel.toolbarState.imageForeground : Color.gray)
                     Text(viewModel.toolbarState.name)
                 }
-            }
+            }.disabled(!viewModel.isFormValid)
         }
     }
 }
 
 extension AddCustomerView {
     private var nameTextField: some View {
-        RETextField(title: "Name", text: $viewModel.searchNameString)
-            .disabled(!viewModel.isAddCustomerEditable)
-            .allowsHitTesting(viewModel.isAddCustomerEditable)
+        RETextField(title: "Name", validations: FocusField.name.validations, text: $viewModel.searchNameString, onValidityChange: { isValid in
+            viewModel.setValidity(for: .name, isValid: isValid)
+        })
+        .disabled(!viewModel.isAddCustomerEditable)
+        .allowsHitTesting(viewModel.isAddCustomerEditable)
     }
     
     private var addressTextView: some View {
-        TextField("Enter address", text: $viewModel.address, axis: .vertical)
-            .lineLimit(4, reservesSpace: true)
-            .textFieldStyle(.roundedBorder)
-            .onChange(of: viewModel.address) { _, newValue in
-                viewModel.addressChanged(newValue)
-            }
+        RETextField(title: "Address", validations: FocusField.address.validations, text: $viewModel.address, multilineLimit: Constants.addressLineLimit,
+                        onValidityChange: { isValid in
+            viewModel.setValidity(for: .address, isValid: isValid)
+        })
     }
     
     private var gstTextField: some View {
-        RETextField(title: "GST No", text: $viewModel.gstNumber)
-            .keyboardType(.numberPad)
-            .onChange(of: viewModel.gstNumber) { oldValue, newValue in
-                viewModel.gstNumberChanged(oldValue: oldValue, newValue: newValue)
-            }
+        RETextField(title: "GST No", validations: FocusField.gstNumber.validations, text: $viewModel.gstNumber, onValidityChange: { isValid in
+            viewModel.setValidity(for: .gstNumber, isValid: isValid)
+        })
+        .keyboardType(.numberPad)
     }
 }
 

@@ -13,4 +13,5 @@ struct Customer: Identifiable, Hashable, Codable {
     var name: String
     var address: String
     var gstNumber: String
+    var nameLowercase: String
 }
