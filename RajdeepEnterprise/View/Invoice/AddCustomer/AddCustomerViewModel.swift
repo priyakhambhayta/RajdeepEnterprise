@@ -34,7 +34,7 @@ enum FocusField: Hashable, CaseIterable {
 class AddCustomerViewModel: ObservableObject {
     @Published var isAddCustomerEditable = false
     @Published var selectedCustomer: Customer
-    @Published var focusFieldData: [FocusFieldData] = FocusField.allCases.map { FocusFieldData(field: $0, isValid: false) }
+    @Published var fieldValidity: [FocusField: Bool] = Dictionary(uniqueKeysWithValues: FocusField.allCases.map { ($0, false) })
     private let service = CustomerService()
     private weak var coordinator: InvoiceCoordinator?
     private let onSave: (Customer?) -> Void
@@ -46,7 +46,7 @@ class AddCustomerViewModel: ObservableObject {
     }
     
     var isFormValid: Bool {
-        return focusFieldData.filter({ !$0.isValid }).isEmpty || toolbarState == .select
+        toolbarState == .select || fieldValidity.values.allSatisfy { $0 }
     }
     
     init(coordinator: InvoiceCoordinator?, customerName: String?, onSave: @escaping (Customer?) -> Void) {
@@ -97,15 +97,7 @@ class AddCustomerViewModel: ObservableObject {
     }
     
     func setValidity(for field: FocusField, isValid: Bool) {
-        focusFieldData = focusFieldData.map { focusFieldInfo in
-            if focusFieldInfo.field == field {
-                var field = focusFieldInfo
-                field.isValid = isValid
-                return field
-            } else {
-                return focusFieldInfo
-            }
-        }
+        fieldValidity[field] = isValid
     }
 }
 
@@ -137,15 +129,6 @@ extension AddCustomerViewModel {
             case .update: return Color.orange
             case .select: return Color.blue
             }
-        }
-    }
-    
-    struct FocusFieldData {
-        let field: FocusField
-        var isValid: Bool = false
-        
-        mutating func setValidity(_ isValid: Bool) {
-            self.isValid = isValid
         }
     }
 }
