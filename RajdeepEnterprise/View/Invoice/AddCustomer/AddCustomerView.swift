@@ -18,33 +18,14 @@ struct AddCustomerView: View {
                 addressTextView
                 gstTextField
                 if viewModel.toolbarState == .update {
-                    Button {
-                        viewModel.undoUpdatedChanges()
-                    } label: {
-                        HStack {
-                            Image(systemName: "arrow.uturn.backward.circle")
-                                .foregroundStyle(Color.red)
-                            Text("Undo changes")
-                                .foregroundStyle(Color.red)
-                        }
-                    }
+                    resetButton
                 }
             }
         }
         .toast(viewModel.toastManager)
         .navigationTitle("Customer")
         .toolbar {
-            Button {
-                Task {
-                    await viewModel.saveOrSelectCustomer()
-                }
-            } label: {
-                HStack {
-                    Image(systemName: viewModel.toolbarState.image)
-                        .foregroundStyle(viewModel.isFormValid ? viewModel.toolbarState.imageForeground : Color.gray)
-                    Text(viewModel.toolbarState.name)
-                }
-            }.disabled(!viewModel.isFormValid)
+            toolbarButton
         }
         .onAppear {
             if viewModel.toolbarState == .save {
@@ -80,6 +61,33 @@ extension AddCustomerView {
     }
 }
 
+extension AddCustomerView {
+    private var toolbarButton: some View {
+        Button {
+            Task { await viewModel.saveOrSelectCustomer() }
+        } label: {
+            HStack {
+                Image(systemName: viewModel.toolbarState.image)
+                    .foregroundStyle(viewModel.isFormValid ? viewModel.toolbarState.imageForeground : .gray)
+                Text(viewModel.toolbarState.name)
+            }
+        }
+        .disabled(!viewModel.isFormValid)
+    }
+    
+    private var resetButton: some View {
+        Button {
+            viewModel.resetChanges()
+        } label: {
+            HStack {
+                Image(systemName: "arrow.uturn.backward.circle")
+                    .foregroundStyle(Color.red)
+                Text("Reset changes")
+                    .foregroundStyle(Color.red)
+            }
+        }
+    }
+}
 
 #Preview {
     @Previewable @State var viewModel = AddCustomerViewModel(

@@ -40,9 +40,8 @@ class AddCustomerViewModel: ObservableObject {
     private let onSave: (Customer?) -> Void
     let toastManager = ToastManager()
     var toolbarState: ToolBarState {
-        guard let customer = coordinator?.selectedCustomer else { return .save }
-        let hasChanges = selectedCustomer.address != customer.address || selectedCustomer.gstNumber != customer.gstNumber
-        return hasChanges ? .update : .select
+        guard let original = coordinator?.selectedCustomer else { return .save }
+        return selectedCustomer != original ? .update : .select
     }
     
     var isFormValid: Bool {
@@ -90,7 +89,7 @@ class AddCustomerViewModel: ObservableObject {
         }
     }
     
-    func undoUpdatedChanges() {
+    func resetChanges() {
         guard let customer = coordinator?.selectedCustomer,
               toolbarState == .update else { return }
         selectedCustomer = customer

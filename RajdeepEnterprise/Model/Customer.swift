@@ -8,7 +8,7 @@
 import Foundation
 import FirebaseFirestore
 
-struct Customer: Identifiable, Hashable, Codable {
+struct Customer: Identifiable, Hashable, Codable, Equatable {
     @DocumentID var id: String?
     var name: String
     var address: String
