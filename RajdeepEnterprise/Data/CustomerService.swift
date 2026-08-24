@@ -25,17 +25,32 @@ final class CustomerService {
                 .limit(to: 20)
                 .getDocuments()
 
-            return snapshot.documents.compactMap { try? $0.data(as: Customer.self) }
+            return try snapshot.documents.compactMap { try $0.data(as: Customer.self) }
         }
     
     // MARK: - Save (create new OR update existing)
     func saveCustomer(_ customer: Customer) async throws {
-        if let id = customer.id {
-            // Existing record — update
-            try collection.document(id).setData(from: customer, merge: true)
-        } else {
-            // New record — Firestore auto-generates the ID
-            _ = try collection.addDocument(from: customer)
+        let id = customer.id ?? collection.document().documentID
+        
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            do {
+                try collection.document(id).setData(from: customer, merge: true) { error in
+                    if let error = error {
+                        continuation.resume(throwing: error)
+                    } else {
+                        continuation.resume()
+                    }
+                }
+            } catch {
+                // Thrown by setData(from:) itself if encoding customer fails
+                // (client-side, before any network call is made)
+                continuation.resume(throwing: error)
+            }
         }
+    }
+    
+    // MARK: - Delete
+    func deleteCustomer(id: String) async throws {
+        try await collection.document(id).delete()
     }
 }

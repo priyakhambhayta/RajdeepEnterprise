@@ -26,6 +26,10 @@ struct SearchCustomerView: View {
                 Image(systemName: "person.badge.plus")
             }
         }
+        .onAppear {
+            nameFieldFocused = true
+        }
+        .toast(viewModel.toastManager)
     }
 }
 
@@ -55,6 +59,7 @@ extension SearchCustomerView {
                     viewModel.select(customer)
                 }
             }
+            .onDelete(perform: viewModel.deleteCustomer)
         } else if !viewModel.searchNameString.isEmpty {
             noResultsFound
         }

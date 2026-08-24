@@ -30,6 +30,7 @@ enum FocusField: Hashable, CaseIterable {
     }
 }
 
+@MainActor
 class AddCustomerViewModel: ObservableObject {
     @Published var isAddCustomerEditable = false
     @Published var selectedCustomer: Customer
@@ -37,6 +38,7 @@ class AddCustomerViewModel: ObservableObject {
     private let service = CustomerService()
     private weak var coordinator: InvoiceCoordinator?
     private let onSave: (Customer?) -> Void
+    let toastManager = ToastManager()
     var toolbarState: ToolBarState {
         guard let customer = coordinator?.selectedCustomer else { return .save }
         let hasChanges = selectedCustomer.address != customer.address || selectedCustomer.gstNumber != customer.gstNumber
@@ -61,30 +63,29 @@ class AddCustomerViewModel: ObservableObject {
     
     func saveOrSelectCustomer() async {
         switch toolbarState {
-        case .save:
-            let _ = await saveOrUpdateData()
-            coordinator?.popToRoot()
-        case .update:
-            let updatedCustomer = await saveOrUpdateData()
-            coordinator?.selectedCustomer = updatedCustomer
-            coordinator?.popToRoot()
+        case .save, .update:
+            if let customer = await saveOrUpdateData() {
+                coordinator?.selectedCustomer = customer
+                coordinator?.popToRoot()
+            }
         case .select:
             coordinator?.popToRoot()
         }
     }
     
     private func saveOrUpdateData() async -> Customer? {
-        do {
-            let customerData = Customer(
-                name: selectedCustomer.name,
-                address: selectedCustomer.address,
-                gstNumber: selectedCustomer.gstNumber,
-                nameLowercase: selectedCustomer.name.lowercased()
-            )
+        var customerData = selectedCustomer
+        customerData.nameLowercase = selectedCustomer.name.lowercased()
+        
+        let result = await performFirestoreOperation {
             try await service.saveCustomer(customerData)
+        }
+        switch result {
+        case .success:
             return customerData
-        } catch {
-            print(error)
+        case .failure(let error):
+            let mappedError = FirestoreOperationError.from(error)
+            toastManager.show(mappedError.errorDescription ?? "save or update failed", style: .error)
             return nil
         }
     }
