@@ -35,10 +35,10 @@ class AddCustomerViewModel: ObservableObject {
     @Published var isAddCustomerEditable = false
     @Published var selectedCustomer: Customer
     @Published var fieldValidity: [FocusField: Bool] = Dictionary(uniqueKeysWithValues: FocusField.allCases.map { ($0, false) })
-    private let service = CustomerService()
+    private let service: CustomerServicing
     private weak var coordinator: InvoiceCoordinator?
     private let onSave: (Customer?) -> Void
-    let toastManager = ToastManager()
+    let toastManager: ToastManager
     var toolbarState: ToolBarState {
         guard let original = coordinator?.selectedCustomer else { return .save }
         return selectedCustomer != original ? .update : .select
@@ -48,7 +48,11 @@ class AddCustomerViewModel: ObservableObject {
         toolbarState == .select || fieldValidity.values.allSatisfy { $0 }
     }
     
-    init(coordinator: InvoiceCoordinator?, customerName: String?, onSave: @escaping (Customer?) -> Void) {
+    init(coordinator: InvoiceCoordinator?,
+         service: CustomerServicing,
+         customerName: String?,
+         toastManager: ToastManager,
+         onSave: @escaping (Customer?) -> Void) {
         self.coordinator = coordinator
         self.isAddCustomerEditable = coordinator?.selectedCustomer == nil ? true : false
         if let customer = coordinator?.selectedCustomer {
@@ -57,18 +61,31 @@ class AddCustomerViewModel: ObservableObject {
             let customer = Customer(name: customerName ?? "", address: "", gstNumber: "", nameLowercase: customerName?.lowercased() ?? "")
             self.selectedCustomer = customer
         }
+        self.service = service
+        self.toastManager = toastManager
         self.onSave = onSave
+    }
+    
+    // Convenience init — default service, constructed inside an isolated context
+    convenience init(coordinator: InvoiceCoordinator?,
+                     customerName: String?,
+                     toastManager: ToastManager,
+                     onSave: @escaping (Customer?) -> Void) {
+        self.init(coordinator: coordinator,
+                  service: CustomerService(),
+                  customerName: customerName,
+                  toastManager: ToastManager(),
+                  onSave: onSave)
     }
     
     func saveOrSelectCustomer() async {
         switch toolbarState {
         case .save, .update:
             if let customer = await saveOrUpdateData() {
-                coordinator?.selectedCustomer = customer
-                coordinator?.popToRoot()
+                onSave(customer)
             }
         case .select:
-            coordinator?.popToRoot()
+            onSave(selectedCustomer)
         }
     }
     

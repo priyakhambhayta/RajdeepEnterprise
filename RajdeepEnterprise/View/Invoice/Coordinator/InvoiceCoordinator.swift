@@ -12,6 +12,7 @@ final class InvoiceCoordinator: Coordinator {
     
     @Published var path = NavigationPath()
     @Published var selectedCustomer: Customer? = nil
+    var toastManager = ToastManager()
 
     typealias Screen = InvoiceTab
 
@@ -38,9 +39,11 @@ final class InvoiceCoordinator: Coordinator {
                 viewModel: AddCustomerViewModel(
                     coordinator: self,
                     customerName: customerName,
+                    toastManager: toastManager,
                     onSave: { [weak self] customer in
                         guard let self = self else { return }
                         self.selectedCustomer = customer
+                        popToRoot()
                     })
             )
         }

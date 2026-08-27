@@ -91,7 +91,7 @@ extension AddCustomerView {
 
 #Preview {
     @Previewable @State var viewModel = AddCustomerViewModel(
-        coordinator: InvoiceCoordinator(), customerName: nil) { _ in }
+        coordinator: InvoiceCoordinator(), customerName: nil, toastManager: ToastManager()) { _ in }
     AddCustomerView(viewModel: viewModel)
 }
 

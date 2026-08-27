@@ -9,7 +9,11 @@ import Foundation
 import Firebase
 import FirebaseFirestore
 
-final class CustomerService {
+protocol CustomerServicing {
+    func saveCustomer(_ customer: Customer) async throws
+}
+
+final class CustomerService: CustomerServicing {
     private let db = Firestore.firestore()
     private var collection: CollectionReference { db.collection("Customer") }
     
