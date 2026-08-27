@@ -18,12 +18,10 @@ final class SearchCustomerViewModel: ObservableObject {
     private var searchTask: Task<Void, Never>?
     private weak var coordinator: InvoiceCoordinator?
     private let service = CustomerService()
-    private let onSelect: (Customer?) -> Void
     var toolBarButtonText: String = "Add"
     
-    init(coordinator: InvoiceCoordinator?, onSelect: @escaping (Customer?) -> Void) {
+    init(coordinator: InvoiceCoordinator?) {
         self.coordinator = coordinator
-        self.onSelect = onSelect
     }
     
     func searchName() {
@@ -58,8 +56,6 @@ final class SearchCustomerViewModel: ObservableObject {
     
     func select(_ customer: Customer) {
         coordinator?.selectedCustomer = customer
-        searchNameString = customer.name
-        searchResults = []
         coordinator?.push(.addCustomer(searchNameString: nil))
     }
     

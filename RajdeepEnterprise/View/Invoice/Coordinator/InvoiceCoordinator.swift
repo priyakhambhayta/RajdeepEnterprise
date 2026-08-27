@@ -26,13 +26,7 @@ final class InvoiceCoordinator: Coordinator {
             )
         case .searchCustomer:
             SearchCustomerView(
-                viewModel: SearchCustomerViewModel(
-                    coordinator: self,
-                    onSelect: { [weak self] customer in
-                        guard let self = self else { return }
-                        self.selectedCustomer = customer
-                    }
-                )
+                viewModel: SearchCustomerViewModel(coordinator: self)
             )
         case .addCustomer(let customerName):
             AddCustomerView(

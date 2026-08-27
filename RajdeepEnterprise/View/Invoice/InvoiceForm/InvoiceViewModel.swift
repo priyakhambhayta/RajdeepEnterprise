@@ -10,10 +10,10 @@ import Combine
 
 class InvoiceViewModel: ObservableObject {
     @Published var numberDate: Date = Date()
+    private weak var coordinator: InvoiceCoordinator?
     var selectedCustomerName: String? {
         coordinator?.selectedCustomer?.name
     }
-    private weak var coordinator: InvoiceCoordinator?
     
     init(coordinator: InvoiceCoordinator?) {
         self.coordinator = coordinator

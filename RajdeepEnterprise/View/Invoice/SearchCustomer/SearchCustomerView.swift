@@ -96,6 +96,6 @@ private struct CustomerResultRow: View {
 }
 
 #Preview {
-    @Previewable @State var viewModel = SearchCustomerViewModel(coordinator: nil) { _ in }
+    @Previewable @State var viewModel = SearchCustomerViewModel(coordinator: nil)
     SearchCustomerView(viewModel: viewModel)
 }
